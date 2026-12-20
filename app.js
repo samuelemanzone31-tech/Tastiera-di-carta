@@ -1,7 +1,7 @@
 import { FilesetResolver, HandLandmarker } from './vendor/vision_bundle.mjs';
-import { KEYS, keyAt, PAGE } from './layout.js?v=2';
-import { calibrate } from './geometry.js?v=2';
-import { TouchDetector, DEFAULT_TUNING } from './touch.js?v=2';
+import { KEYS, keyAt, PAGE } from './layout.js?v=3';
+import { calibrate } from './geometry.js?v=3';
+import { TouchDetector, DEFAULT_TUNING } from './touch.js?v=3';
 
 const $ = id => document.getElementById(id);
 const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
@@ -125,7 +125,8 @@ function processHands(result, time) {
 
     tips.forEach((tip, f) => {
       const pos = cal.imageToSheet.apply(tip);
-      if (!onPage(pos)) return;
+      // Margine ampio: il dito sollevato appare fuori dal foglio, ma va seguito lo stesso.
+      if (!onPage(pos, 150)) return;
       samples.push({
         id: `${hand}-${f}`,
         pos,

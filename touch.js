@@ -58,7 +58,9 @@ export class TouchDetector {
           st.lastTravel = travel;
           st.lastResult = travel >= t.minTravel ? 'accettata' : 'troppo corta';
           if (travel >= t.minTravel && time - tr.lastPress > 0.1) {
-            presses.push(tip.p);
+            // Il tasto si decide dopo un istante, con le posizioni (non filtrate) del dito
+            // fermo sulla carta: il filtro è in ritardo e porterebbe sul tasto precedente.
+            tr.pending = [s.pos];
             tr.lastPress = time;
             tr.phase = 'down';
           } else {
@@ -70,18 +72,36 @@ export class TouchDetector {
           tr.phase = 'hover'; tr.phaseStart = time;
         }
       } else if (tr.phase === 'down') {
+        const lifting = tipDown < -t.stopSpeed;
+        if (tr.pending) {
+          if (!lifting) tr.pending.push(s.pos);
+          if (lifting || time - tr.phaseStart >= 0.08) {
+            presses.push(median(tr.pending));
+            tr.pending = null;
+          }
+        }
         // Il dito si rialza o è passato abbastanza tempo.
-        if (tipDown < -t.stopSpeed || time - tr.phaseStart > 0.3) {
+        if (lifting || time - tr.phaseStart > 0.3) {
           tr.phase = 'hover'; tr.phaseStart = time;
         }
       }
     }
     // Dimentica le dita non viste da un po'.
-    for (const [id, tr] of this.tracks) if (time - tr.lastSeen > 0.25) this.tracks.delete(id);
+    for (const [id, tr] of this.tracks) {
+      if (time - tr.lastSeen > 0.25) {
+        if (tr.pending) presses.push(median(tr.pending));
+        this.tracks.delete(id);
+      }
+    }
 
     const fingers = [...this.tracks].map(([id, tr]) => ({ id, pos: tr.pos, phase: tr.phase }));
     return { presses, fingers };
   }
+}
+
+function median(points) {
+  const mid = a => { const s = [...a].sort((p, q) => p - q); return s[Math.floor(s.length / 2)]; };
+  return { x: mid(points.map(p => p.x)), y: mid(points.map(p => p.y)) };
 }
 
 // Filtro "One Euro" su un punto 2D: liscia il tremolio quando il dito è fermo e segue i

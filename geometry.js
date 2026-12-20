@@ -1,5 +1,5 @@
 // Omografia (trasformazione prospettica tra il piano del foglio e l'immagine) e calibrazione.
-import { FRAME, MARKER, WHITE_REF } from './layout.js?v=2';
+import { FRAME, MARKER, WHITE_REF } from './layout.js?v=3';
 
 export class Homography {
   constructor(m) { this.m = m; } // 9 elementi per righe
