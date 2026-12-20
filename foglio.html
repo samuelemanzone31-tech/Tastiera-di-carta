@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tastiera di carta — foglio da stampare</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  html, body { margin: 0; background: #ddd; font: 16px/1.4 -apple-system, system-ui, sans-serif; }
+  .hint { padding: 12px 16px; }
+  svg { display: block; width: 100%; max-width: 1100px; height: auto; margin: 0 auto 16px; background: #fff; box-shadow: 0 2px 10px #0003; }
+  @media print {
+    html, body { background: #fff; }
+    .hint { display: none; }
+    svg { width: 297mm; height: 210mm; max-width: none; margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<p class="hint">Stampa questa pagina su A4 <b>orizzontale</b>: in Safari tocca Condividi › Stampa. Se la stampa viene un po' rimpicciolita va bene lo stesso.
+  <a href="index.html">Torna alla tastiera</a></p>
+<svg id="sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210"></svg>
+<script type="module">
+  import { FRAME, FRAME_LINE, MARKER, KEYS } from './layout.js';
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const keys = KEYS.map(k => {
+    const x = k.x + 0.8, y = k.y + 0.8, w = k.w - 1.6, h = k.h - 1.6;
+    const size = k.label.length > 1 ? 5 : 7;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="none" stroke="#888" stroke-width="0.3"/>` +
+      `<text x="${x + w / 2}" y="${y + h / 2}" font-size="${size}" text-anchor="middle" dominant-baseline="central">${esc(k.label)}</text>` +
+      (k.shiftLabel ? `<text x="${x + 1.5}" y="${y + 4.5}" font-size="3.8" fill="#555">${esc(k.shiftLabel)}</text>` : '');
+  }).join('');
+  document.getElementById('sheet').innerHTML =
+    `<rect width="297" height="210" fill="#fff"/>` +
+    `<rect x="${FRAME.x}" y="${FRAME.y}" width="${FRAME.w}" height="${FRAME.h}" fill="none" stroke="#000" stroke-width="${FRAME_LINE}"/>` +
+    `<rect x="${MARKER.x}" y="${MARKER.y}" width="${MARKER.w}" height="${MARKER.h}" fill="#000"/>` +
+    `<text x="70" y="60" font-size="4" fill="#555">Tastiera di carta</text>` +
+    `<g font-family="-apple-system, system-ui, sans-serif" font-weight="500">${keys}</g>`;
+</script>
+</body>
+</html>

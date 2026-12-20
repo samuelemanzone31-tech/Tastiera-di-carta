@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tastiera di carta</title>
+<style>
+  :root { color-scheme: dark; --bg: #111214; --panel: #1d1f23; --ink: #eceef1; --muted: #9aa0a8; --accent: #3b82f6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 -apple-system, system-ui, sans-serif;
+         display: flex; flex-direction: column; height: 100dvh; padding: 10px; gap: 8px; -webkit-user-select: none; user-select: none; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  #status { flex: 1 1 240px; color: var(--muted); }
+  #fps, #shift { font-variant-numeric: tabular-nums; color: var(--muted); }
+  #shift { color: var(--ink); font-weight: 600; }
+  button, a.btn { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid #333840; border-radius: 10px;
+                  padding: 10px 14px; min-height: 44px; text-decoration: none; display: inline-flex; align-items: center; }
+  button.primary { background: var(--accent); border-color: var(--accent); }
+  button:focus-visible, a.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #stageWrap { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: center; }
+  #stage { position: relative; width: 0; height: 0; background: #000; border-radius: 12px; overflow: hidden; }
+  #stage video, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #stage canvas { touch-action: none; }
+  #tuning { display: none; background: var(--panel); border-radius: 12px; padding: 8px 12px; }
+  #tuning.open { display: grid; gap: 4px; }
+  #tuning label { display: grid; grid-template-columns: 170px minmax(0, 1fr) 90px; align-items: center; gap: 10px; }
+  #tuning output { text-align: right; font-variant-numeric: tabular-nums; }
+  #text { flex: 0 0 150px; overflow-y: auto; background: var(--panel); border-radius: 12px; padding: 12px;
+          font-size: 24px; white-space: pre-wrap; word-break: break-word; -webkit-user-select: text; user-select: text; }
+  #text::after { content: "▏"; color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <span id="status">Avvio…</span>
+  <span id="fps"></span>
+  <span id="shift"></span>
+  <button id="calibrate" class="primary">Calibra</button>
+  <button id="clear">Cancella testo</button>
+  <a class="btn" href="foglio.html">Foglio da stampare</a>
+  <button id="tuneBtn">Regolazioni</button>
+</header>
+<div id="stageWrap">
+  <div id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="overlay"></canvas>
+  </div>
+</div>
+<div id="tuning">
+  <label>Velocità di discesa <input id="descendSpeed" type="range" min="30" max="400" step="5"><output></output></label>
+  <label>Velocità di arresto <input id="stopSpeed" type="range" min="5" max="150" step="5"><output></output></label>
+  <label>Corsa minima <input id="minTravel" type="range" min="0" max="15" step="0.5"><output></output></label>
+</div>
+<div id="text"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
