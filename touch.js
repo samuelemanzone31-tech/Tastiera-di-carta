@@ -5,15 +5,18 @@
 // si ferma è il punto di contatto (lì proiezione e posizione reale coincidono).
 
 export const DEFAULT_TUNING = {
-  descendSpeed: 120, // mm/s: oltre questa velocità di discesa il dito sta premendo
+  descendSpeed: 80,  // mm/s: oltre questa velocità di discesa il dito sta premendo
   stopSpeed: 40,     // mm/s: sotto questa velocità il dito si è fermato (contatto)
-  minTravel: 3,      // mm: discesa minima per accettare una pressione
+  minTravel: 2,      // mm: discesa minima per accettare una pressione
 };
 
 export class TouchDetector {
   constructor() {
     this.tuning = { ...DEFAULT_TUNING };
     this.tracks = new Map();
+    // Dati diagnostici mostrati a schermo per tarare le soglie.
+    this.stats = { peakDown: 0, peakRel: 0, lastTravel: null, lastResult: '' };
+    this.lastTime = 0;
   }
 
   reset() { this.tracks.clear(); }
@@ -23,7 +26,11 @@ export class TouchDetector {
    * Restituisce { presses: [{x,y}], fingers: [{ id, pos, phase }] }.
    */
   update(time, samples) {
-    const t = this.tuning, presses = [];
+    const t = this.tuning, presses = [], st = this.stats;
+    // I picchi di velocità decadono in circa un secondo.
+    const decay = this.lastTime ? Math.exp(-(time - this.lastTime)) : 0;
+    this.lastTime = time;
+    st.peakDown *= decay; st.peakRel *= decay;
     for (const s of samples) {
       let tr = this.tracks.get(s.id);
       if (!tr) {
@@ -37,15 +44,19 @@ export class TouchDetector {
       const d = s.down;
       const tipDown = tip.v.x * d.x + tip.v.y * d.y;
       const refDown = ref.v.x * d.x + ref.v.y * d.y;
+      if (tipDown > st.peakDown) st.peakDown = tipDown;
+      if (tipDown - refDown > st.peakRel) st.peakRel = tipDown - refDown;
 
       if (tr.phase === 'hover') {
         // Il dito scende rapidamente, e più della mano: inizio della pressione.
-        if (tipDown > t.descendSpeed && tipDown - refDown > t.descendSpeed * 0.5) {
+        if (tipDown > t.descendSpeed && tipDown - refDown > t.descendSpeed * 0.3) {
           tr.phase = 'descending'; tr.phaseStart = time; tr.start = tip.p;
         }
       } else if (tr.phase === 'descending') {
         if (tipDown < t.stopSpeed) {
           const travel = (tip.p.x - tr.start.x) * d.x + (tip.p.y - tr.start.y) * d.y;
+          st.lastTravel = travel;
+          st.lastResult = travel >= t.minTravel ? 'accettata' : 'troppo corta';
           if (travel >= t.minTravel && time - tr.lastPress > 0.1) {
             presses.push(tip.p);
             tr.lastPress = time;
@@ -55,6 +66,7 @@ export class TouchDetector {
           }
           tr.phaseStart = time;
         } else if (time - tr.phaseStart > 0.5) {
+          st.lastResult = 'il dito non si è fermato';
           tr.phase = 'hover'; tr.phaseStart = time;
         }
       } else if (tr.phase === 'down') {

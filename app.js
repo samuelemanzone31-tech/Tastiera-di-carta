@@ -1,7 +1,7 @@
 import { FilesetResolver, HandLandmarker } from './vendor/vision_bundle.mjs';
-import { KEYS, keyAt, PAGE } from './layout.js';
-import { calibrate } from './geometry.js';
-import { TouchDetector, DEFAULT_TUNING } from './touch.js';
+import { KEYS, keyAt, PAGE } from './layout.js?v=2';
+import { calibrate } from './geometry.js?v=2';
+import { TouchDetector, DEFAULT_TUNING } from './touch.js?v=2';
 
 const $ = id => document.getElementById(id);
 const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
@@ -209,6 +209,14 @@ function draw() {
 
   if (state.taps) for (const p of state.taps) dot(p, r * 1.6, '#ef4444');
   $('fps').textContent = state.landmarker ? `${Math.round(state.fps)} fps` : '';
+  if (cal) {
+    const s = state.detector.stats;
+    $('diag').textContent = `Dita viste: ${state.fingers.length} · discesa max ${Math.round(s.peakDown)} mm/s` +
+      ` (rispetto alla mano ${Math.round(s.peakRel)})` +
+      (s.lastTravel == null ? '' : ` · ultima pressione: corsa ${s.lastTravel.toFixed(1)} mm, ${s.lastResult}`);
+  } else {
+    $('diag').textContent = `Dita viste: ${state.rawTips.length}`;
+  }
 }
 
 function dot(p, r, color) {
